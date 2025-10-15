@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro YouTube Player</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #00ff41;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 380px;
+            background: #000;
+            border: 2px solid #00ff41;
+            border-radius: 5px;
+            padding: 12px;
+            box-shadow: 0 0 15px #00ff41, inset 0 0 10px rgba(0, 255, 65, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* تأثير الشاشة القديمة */
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 1px,
+                transparent 1px,
+                transparent 2px
+            );
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #00ff41;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .logo i {
+            color: #00ff41;
+            animation: flicker 3s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                opacity: 1;
+            }
+            20%, 24%, 55% {
+                opacity: 0.4;
+            }
+        }
+
+        .datetime {
+            text-align: center;
+            font-size: 10px;
+            background: rgba(0, 255, 65, 0.1);
+            padding: 4px 8px;
+            border-radius: 3px;
+            border: 1px solid #00ff41;
+        }
+
+        .time {
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .date {
+            font-size: 9px;
+            margin-top: 2px;
+            color: #00cc33;
+        }
+
+        .search-container {
+            display: flex;
+            margin-bottom: 12px;
+            border-radius: 3px;
+            overflow: hidden;
+            border: 1px solid #00ff41;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 6px 10px;
+            border: none;
+            background: #000;
+            color: #00ff41;
+            font-size: 11px;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #00802b;
+        }
+
+        .search-btn {
+            background: #00ff41;
+            color: #000;
+            border: none;
+            padding: 0 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .search-btn:hover {
+            background: #00cc33;
+        }
+
+        .player-container {
+            position: relative;
+            width: 100%;
+            border: 1px solid #00ff41;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .video-placeholder {
+            width: 100%;
+            height: 180px;
+            background: #001a00;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #00cc33;
+            position: relative;
+        }
+
+        .video-placeholder i {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .video-placeholder p {
+            font-size: 12px;
+        }
+
+        .player-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px;
+            background: #001a00;
+            border-top: 1px solid #00ff41;
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: #00ff41;
+            font-size: 12px;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: rgba(0, 255, 65, 0.2);
+        }
+
+        .play-pause {
+            background: #00ff41;
+            color: #000;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+
+        .play-pause:hover {
+            background: #00cc33;
+        }
+
+        .progress-container {
+            flex: 1;
+            height: 3px;
+            background: #003300;
+            border-radius: 2px;
+            margin: 0 8px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 30%;
+            background: #00ff41;
+            border-radius: 2px;
+            position: relative;
+        }
+
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            right: -4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff41;
+        }
+
+        .volume-container {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .volume-slider {
+            width: 50px;
+            -webkit-appearance: none;
+            height: 3px;
+            background: #003300;
+            border-radius: 2px;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00ff41;
+            cursor: pointer;
+        }
+
+        .video-info {
+            padding: 8px;
+            background: #001a00;
+            border-radius: 3px;
+            margin-bottom: 12px;
+            border: 1px solid #00ff41;
+        }
+
+        .video-title {
+            font-size: 12px;
+            margin-bottom: 6px;
+            color: #00ff41;
+            text-shadow: 0 0 5px #00ff41;
+        }
+
+        .video-stats {
+            display: flex;
+            gap: 8px;
+            color: #00cc33;
+            font-size: 10px;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .suggestion-item {
+            background: #001a00;
+            border-radius: 3px;
+            overflow: hidden;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: 1px solid #003300;
+        }
+
+        .suggestion-item:hover {
+            border-color: #00ff41;
+            box-shadow: 0 0 5px #00ff41;
+        }
+
+        .suggestion-thumb {
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(45deg, #003300, #00cc33);
+            position: relative;
+        }
+
+        .suggestion-thumb::after {
+            content: '▶';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #000;
+            font-size: 12px;
+            background: rgba(0, 255, 65, 0.7);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .suggestion-title {
+            padding: 6px;
+            font-size: 10px;
+            color: #00cc33;
+            height: 36px;
+            overflow: hidden;
+        }
+
+        .footer {
+            margin-top: 12px;
+            text-align: center;
+            color: #00802b;
+            font-size: 9px;
+            padding-top: 8px;
+            border-top: 1px solid #003300;
+        }
+
+        /* تأثير الكتابة */
+        .typing {
+            overflow: hidden;
+            border-right: 2px solid #00ff41;
+            white-space: nowrap;
+            animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #00ff41 }
+        }
+
+        /* تأثير الوامض للشاشة */
+        @keyframes screen-flicker {
+            0% { opacity: 0.97; }
+            5% { opacity: 0.95; }
+            10% { opacity: 0.98; }
+            15% { opacity: 0.92; }
+            20% { opacity: 0.99; }
+            50% { opacity: 0.98; }
+            100% { opacity: 1; }
+        }
+
+        .container {
+            animation: screen-flicker 5s infinite;
+        }
+        
+        .search-results {
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 5px;
+            border: 1px solid #00ff41;
+            border-radius: 3px;
+            background: #001a00;
+        }
+        
+        .search-result-item {
+            padding: 8px;
+            border-bottom: 1px solid #003300;
+            cursor: pointer;
+            font-size: 11px;
+        }
+        
+        .search-result-item:hover {
+            background: rgba(0, 255, 65, 0.1);
+        }
+        
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <i class="fab fa-youtube"></i>
+                <span>RETRO TUBE</span>
+            </div>
+            <div class="datetime">
+                <div class="time" id="time">00:00:00</div>
+                <div class="date" id="date">Monday 1/1/2023</div>
+            </div>
+        </div>
+        
+        <div class="search-container">
+            <input type="text" class="search-input" placeholder="Search for songs...">
+            <button class="search-btn"><i class="fas fa-search"></i></button>
+        </div>
+        
+        <div class="search-results hidden" id="searchResults"></div>
+        
+        <div class="player-container">
+            <div class="video-placeholder">
+                <i class="fab fa-youtube"></i>
+                <p>RETRO VIDEO PLAYER</p>
+            </div>
+            
+            <div class="player-controls">
+                <button class="control-btn"><i class="fas fa-backward"></i></button>
+                <button class="control-btn play-pause"><i class="fas fa-play"></i></button>
+                <button class="control-btn"><i class="fas fa-forward"></i></button>
+                
+                <div class="progress-container">
+                    <div class="progress-bar"></div>
+                </div>
+                
+                <div class="volume-container">
+                    <button class="control-btn"><i class="fas fa-volume-up"></i></button>
+                    <input type="range" class="volume-slider" min="0" max="100" value="80">
+                </div>
+            </div>
+        </div>
+        
+        <div class="video-info">
+            <h2 class="video-title">Show me your power and creativity - Retro Mix</h2>
+            <div class="video-stats">
+                <span><i class="fas fa-eye"></i> 256K views</span>
+                <span><i class="fas fa-thumbs-up"></i> 12K</span>
+                <span><i class="fas fa-calendar"></i> 3 days ago</span>
+            </div>
+        </div>
+        
+        <div class="suggestions">
+            <div class="suggestion-item">
+                <div class="suggestion-thumb"></div>
+                <div class="suggestion-title">80s Retro Music Mix</div>
+            </div>
+            <div class="suggestion-item">
+                <div class="suggestion-thumb"></div>
+                <div class="suggestion-title">Classic Arcade Games</div>
+            </div>
+            <div class="suggestion-item">
+                <div class="suggestion-thumb"></div>
+                <div class="suggestion-title">Old School Programming</div>
+            </div>
+            <div class="suggestion-item">
+                <div class="suggestion-thumb"></div>
+                <div class="suggestion-title">Computer Tech History</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>RETRO SYSTEM v2.0 - © 2023 | ALL FUNCTIONS OPERATIONAL</p>
+        </div>
+    </div>
+
+    <script>
+        // تحديث الوقت والتاريخ
+        function updateDateTime() {
+            const now = new Date();
+            
+            // الوقت
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false,
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('time').textContent = timeString;
+            
+            // التاريخ
+            const dateString = now.toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'numeric',
+                day: 'numeric'
+            });
+            document.getElementById('date').textContent = dateString;
+        }
+        
+        // تحديث الوقت كل ثانية
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+        
+        // محاكاة تشغيل الفيديو
+        const playPauseBtn = document.querySelector('.play-pause');
+        const playIcon = playPauseBtn.querySelector('i');
+        const progressBar = document.querySelector('.progress-bar');
+        let isPlaying = false;
+        let progress = 0;
+        
+        playPauseBtn.addEventListener('click', function() {
+            if (!isPlaying) {
+                playIcon.classList.remove('fa-play');
+                playIcon.classList.add('fa-pause');
+                isPlaying = true;
+                
+                // محاكاة تقدم الفيديو
+                const progressInterval = setInterval(() => {
+                    if (isPlaying && progress < 100) {
+                        progress += 0.5;
+                        progressBar.style.width = `${progress}%`;
+                    } else {
+                        clearInterval(progressInterval);
+                    }
+                }, 100);
+            } else {
+                playIcon.classList.remove('fa-pause');
+                playIcon.classList.add('fa-play');
+                isPlaying = false;
+            }
+        });
+        
+        // التحكم في التقدم
+        const progressContainer = document.querySelector('.progress-container');
+        progressContainer.addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const newWidth = (clickX / rect.width) * 100;
+            progressBar.style.width = `${newWidth}%`;
+            progress = newWidth;
+        });
+        
+        // التحكم في الصوت
+        const volumeSlider = document.querySelector('.volume-slider');
+        const volumeIcon = document.querySelector('.volume-container .control-btn i');
+        
+        volumeSlider.addEventListener('input', function() {
+            const volume = this.value;
+            if (volume == 0) {
+                volumeIcon.classList.remove('fa-volume-up');
+                volumeIcon.classList.add('fa-volume-mute');
+            } else if (volume < 50) {
+                volumeIcon.classList.remove('fa-volume-mute', 'fa-volume-up');
+                volumeIcon.classList.add('fa-volume-down');
+            } else {
+                volumeIcon.classList.remove('fa-volume-mute', 'fa-volume-down');
+                volumeIcon.classList.add('fa-volume-up');
+            }
+        });
+        
+        // قاعدة بيانات للمقاطع الموسيقية
+        const musicDatabase = [
+            { title: "Show me your power and creativity - Retro Mix", views: "256K", likes: "12K", days: "3 days ago" },
+            { title: "80s Retro Music Mix - Best of 80s", views: "1.2M", likes: "45K", days: "1 week ago" },
+            { title: "Synthwave Retro Music - 80s Vibes", views: "890K", likes: "32K", days: "5 days ago" },
+            { title: "Retro Gaming Music - Classic Arcade", views: "540K", likes: "18K", days: "2 weeks ago" },
+            { title: "Old School Hip Hop - 90s Classics", views: "2.1M", likes: "78K", days: "3 weeks ago" },
+            { title: "Retro Electronic - Kraftwerk Style", views: "320K", likes: "14K", days: "4 days ago" },
+            { title: "80s Rock Anthems - Best Collection", views: "1.5M", likes: "56K", days: "2 months ago" },
+            { title: "Retro Funk & Disco - Dance Party", views: "980K", likes: "38K", days: "1 month ago" },
+            { title: "Classic Retro Pop - 80s Hits", views: "1.8M", likes: "67K", days: "3 months ago" },
+            { title: "Retro Ambient - Chillout Music", views: "410K", likes: "16K", days: "6 days ago" }
+        ];
+        
+        // محاكاة البحث
+        const searchInput = document.querySelector('.search-input');
+        const searchBtn = document.querySelector('.search-btn');
+        const searchResults = document.getElementById('searchResults');
+        
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+        
+        searchInput.addEventListener('input', function() {
+            if (this.value.trim().length > 2) {
+                showSearchResults(this.value);
+            } else {
+                hideSearchResults();
+            }
+        });
+        
+        function showSearchResults(query) {
+            const results = musicDatabase.filter(item => 
+                item.title.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            searchResults.innerHTML = '';
+            results.forEach(item => {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'search-result-item';
+                resultItem.textContent = item.title;
+                resultItem.addEventListener('click', function() {
+                    loadVideo(item);
+                    hideSearchResults();
+                    searchInput.value = '';
+                });
+                searchResults.appendChild(resultItem);
+            });
+            
+            if (results.length > 0) {
+                searchResults.classList.remove('hidden');
+            } else {
+                searchResults.classList.add('hidden');
+            }
+        }
+        
+        function hideSearchResults() {
+            searchResults.classList.add('hidden');
+        }
+        
+        function loadVideo(video) {
+            // تأثير كتابة في عنوان الفيديو
+            const videoTitle = document.querySelector('.video-title');
+            const videoStats = document.querySelector('.video-stats');
+            
+            videoTitle.textContent = "";
+            videoTitle.classList.add('typing');
+            
+            setTimeout(() => {
+                videoTitle.textContent = video.title;
+                videoStats.innerHTML = `
+                    <span><i class="fas fa-eye"></i> ${video.views} views</span>
+                    <span><i class="fas fa-thumbs-up"></i> ${video.likes}</span>
+                    <span><i class="fas fa-calendar"></i> ${video.days}</span>
+                `;
+                setTimeout(() => {
+                    videoTitle.classList.remove('typing');
+                }, 3500);
+            }, 100);
+            
+            // إعادة تعيين شريط التقدم
+            progress = 0;
+            progressBar.style.width = '0%';
+            if (isPlaying) {
+                playPauseBtn.click();
+            }
+        }
+        
+        function performSearch() {
+            const query = searchInput.value.trim();
+            if (query !== '') {
+                // محاكاة البحث في الإنترنت/يوتيوب
+                const randomVideo = musicDatabase[Math.floor(Math.random() * musicDatabase.length)];
+                loadVideo(randomVideo);
+                hideSearchResults();
+                searchInput.value = '';
+            }
+        }
+        
+        // تفاعل مع مقاطع الفيديو المقترحة
+        const suggestionItems = document.querySelectorAll('.suggestion-item');
+        suggestionItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const title = this.querySelector('.suggestion-title').textContent;
+                const randomVideo = musicDatabase.find(video => 
+                    video.title.toLowerCase().includes(title.toLowerCase().split(' ')[0])
+                ) || musicDatabase[0];
+                
+                loadVideo(randomVideo);
+                
+                if (!isPlaying) {
+                    playPauseBtn.click();
+                }
+            });
+        });
+        
+        // تحميل فيديو عشوائي عند البدء
+        window.addEventListener('load', function() {
+            const randomVideo = musicDatabase[Math.floor(Math.random() * musicDatabase.length)];
+            loadVideo(randomVideo);
+        });
+    </script>
+</body>
+</html>
